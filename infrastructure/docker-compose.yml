@@ -1,0 +1,168 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # MySQL Databases (One per Service)
+  # ============================================
+
+  # Auth Service Database
+  auth-db:
+    image: mysql:8.0
+    container_name: banking-auth-db
+    environment:
+      MYSQL_DATABASE: auth_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: auth_user
+      MYSQL_PASSWORD: auth_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - auth-data:/var/lib/mysql
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  # Wallet Service Database
+  wallet-db:
+    image: mysql:8.0
+    container_name: banking-wallet-db
+    environment:
+      MYSQL_DATABASE: wallet_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: wallet_user
+      MYSQL_PASSWORD: wallet_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - wallet-data:/var/lib/mysql
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  # Payment Service Database
+  payment-db:
+    image: mysql:8.0
+    container_name: banking-payment-db
+    environment:
+      MYSQL_DATABASE: payment_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: payment_user
+      MYSQL_PASSWORD: payment_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - payment-data:/var/lib/mysql
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  # Notification Service Database
+  notification-db:
+    image: mysql:8.0
+    container_name: banking-notification-db
+    environment:
+      MYSQL_DATABASE: notification_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: notification_user
+      MYSQL_PASSWORD: notification_password
+    ports:
+      - "3309:3306"
+    volumes:
+      - notification-data:/var/lib/mysql
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  # Reporting Service Database
+  reporting-db:
+    image: mysql:8.0
+    container_name: banking-reporting-db
+    environment:
+      MYSQL_DATABASE: reporting_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: reporting_user
+      MYSQL_PASSWORD: reporting_password
+    ports:
+      - "3310:3306"
+    volumes:
+      - reporting-data:/var/lib/mysql
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+
+  # ============================================
+  # Redis (Idempotency Store + Rate Limiting)
+  # ============================================
+
+  redis:
+    image: redis:7-alpine
+    container_name: banking-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 5s
+      retries: 10
+    command: redis-server --appendonly yes
+
+  # ============================================
+  # RabbitMQ (Message Broker + Management UI)
+  # ============================================
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: banking-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    ports:
+      - "5672:5672"   # AMQP port
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      timeout: 5s
+      retries: 10
+
+# ============================================
+# Networks
+# ============================================
+
+networks:
+  banking-network:
+    driver: bridge
+
+# ============================================
+# Volumes (Persistent Data)
+# ============================================
+
+volumes:
+  auth-data:
+  wallet-data:
+  payment-data:
+  notification-data:
+  reporting-data:
+  redis-data:
+  rabbitmq-data:
